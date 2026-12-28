@@ -65,7 +65,8 @@
         .glass-card:hover {
             background: rgba(255, 255, 255, 0.06);
             border-color: rgba(16, 185, 129, 0.45);
-            transform: translateY(-2px);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px -10px rgba(16, 185, 129, 0.25);
         }
         @keyframes orbSpin {
             0% { transform: rotate(0deg) scale(1); }
@@ -118,8 +119,9 @@
     <!-- Mobile Sidebar Backdrop -->
     <div id="sidebarBackdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-30 hidden lg:hidden"></div>
 
-    <!-- Sidebar -->
+    <!-- ==================== SIDEBAR NAVIGATION ==================== -->
     <aside id="sidebar" class="fixed lg:static inset-y-0 right-0 z-40 w-[300px] max-w-[86vw] h-full glass-panel border-l border-white/10 flex flex-col transform translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out shrink-0">
+        <!-- Brand Header -->
         <div class="p-4 border-b border-white/10 flex items-center justify-between">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-2xl ai-orb flex items-center justify-center shrink-0 p-[2px]">
@@ -151,17 +153,28 @@
             </button>
         </div>
 
+        <!-- New Chat Button -->
         <div class="p-3 space-y-2.5">
             <button onclick="createNewConversation()" class="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 via-cyan-600 to-violet-600 hover:brightness-110 active:scale-[0.98] text-white font-extrabold text-sm shadow-lg shadow-emerald-900/30 transition flex items-center justify-center gap-2">
                 <i class="fa-solid fa-plus"></i>
                 <span>محادثة جديدة</span>
             </button>
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-slate-500"></i>
+                <input type="text" id="historySearchInput" placeholder="ابحث في المحادثات..." class="w-full pr-8 pl-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500/50 transition">
+            </div>
         </div>
 
-        <div class="flex-1 overflow-y-auto p-3 text-xs text-slate-400">
-            <p class="text-center mt-10 opacity-60">سجل المحادثات يظهر هنا</p>
+        <!-- Conversation History -->
+        <div class="flex-1 overflow-y-auto p-3 space-y-1.5">
+            <div class="text-[11px] font-bold text-slate-400 mb-2 px-1 flex items-center justify-between">
+                <span><i class="fa-solid fa-clock-rotate-left ml-1 text-violet-400"></i> سجل المحادثات</span>
+                <span id="historyCount" class="text-[10px] text-slate-500">0</span>
+            </div>
+            <div id="historyList" class="space-y-1.5"></div>
         </div>
 
+        <!-- Sidebar Footer -->
         <div class="p-3 border-t border-white/10 text-[11px] text-slate-400 flex items-center justify-between">
             <div class="flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
@@ -183,10 +196,12 @@
                     <h2 id="currentChatTitle" class="font-bold text-sm text-white">محادثة جديدة</h2>
                 </div>
             </div>
-            <button onclick="clearCurrentChat()" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-rose-500/20 text-xs text-slate-300 hover:text-rose-300 transition flex items-center gap-1.5">
-                <i class="fa-solid fa-trash-can"></i>
-                <span class="hidden sm:inline">مسح</span>
-            </button>
+            <div class="flex items-center gap-2">
+                <button onclick="clearCurrentChat()" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-rose-500/20 text-xs text-slate-300 hover:text-rose-300 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-trash-can"></i>
+                    <span class="hidden sm:inline">مسح</span>
+                </button>
+            </div>
         </header>
 
         <div id="messagesContainer" class="flex-1 overflow-y-auto p-4 space-y-4">
@@ -252,6 +267,8 @@
                 recognition = new SpeechRecognition();
                 recognition.lang = 'ar-EG';
                 recognition.interimResults = true;
+                recognition.continuous = false;
+
                 recognition.onstart = () => {
                     isRecording = true;
                     voiceBtn.classList.add('mic-recording');
@@ -317,40 +334,58 @@
             container.appendChild(thinkingBubble);
             container.scrollTop = container.scrollHeight;
 
-            // ضع مفتاح Gemini API الخاص بك هنا عند الرفع على Vercel / GitHub
+            // ضع مفتاح Gemini API الخاص بك هنا عند الرفع على Vercel أو GitHub
             const apiKey = "";
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
 
-            try {
-                const response = await fetch(apiUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        contents: [{ parts: [{ text: userPrompt }] }],
-                        systemInstruction: {
-                            parts: [{ text: "أنت ديجيتال AI (Digital AI)، مساعد ذكي وعصري باللغة العربية. ردودك مفيدة، دقيقة، ومختصرة." }]
-                        }
-                    })
-                });
+            const payload = {
+                contents: [{ parts: [{ text: userPrompt }] }],
+                systemInstruction: {
+                    parts: [{ text: "أنت ديجيتال AI (Digital AI)، مساعد ذكي وعصري باللغة العربية. ردودك مفيدة، دقيقة، ومختصرة." }]
+                }
+            };
 
-                const result = await response.json();
-                const aiText = result?.candidates?.[0]?.content?.parts?.[0]?.text || 'عذراً، لم أتمكن من الحصول على رد. تأكد من إضافة مفتاح API الصحيح.';
+            const maxRetries = 3;
+            let delay = 1000;
+            let result = null;
+            let lastError = null;
 
-                const el = document.getElementById(thinkingId);
-                if (el) el.remove();
+            for (let attempt = 0; attempt < maxRetries; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) {
+                        const errData = await response.json().catch(() => ({}));
+                        throw new Error(errData?.error?.message || `HTTP ${response.status}`);
+                    }
+                    result = await response.json();
+                    break;
+                } catch (err) {
+                    lastError = err;
+                    if (attempt < maxRetries - 1) {
+                        await new Promise(r => setTimeout(r, delay));
+                        delay *= 2;
+                    }
+                }
+            }
 
+            const el = document.getElementById(thinkingId);
+            if (el) el.remove();
+
+            if (result) {
+                const aiText = result?.candidates?.[0]?.content?.parts?.[0]?.text || 'عذراً، لم أتمكن من الحصول على رد في الوقت الحالي.';
                 const aiBubble = document.createElement('div');
                 aiBubble.className = 'flex justify-end msg-anim';
                 aiBubble.innerHTML = `<div class="max-w-[85%] px-4 py-3 rounded-2xl glass-panel border border-white/10 text-sm text-slate-100 leading-relaxed">${aiText.replace(/\n/g, '<br>')}</div>`;
                 container.appendChild(aiBubble);
                 container.scrollTop = container.scrollHeight;
-            } catch (err) {
-                const el = document.getElementById(thinkingId);
-                if (el) el.remove();
-
+            } else {
                 const errBubble = document.createElement('div');
                 errBubble.className = 'flex justify-end msg-anim';
-                errBubble.innerHTML = `<div class="max-w-[85%] px-4 py-2.5 rounded-2xl bg-rose-500/20 border border-rose-500/40 text-xs text-rose-200">حدث خطأ في الاتصال بالذكاء الاصطناعي. تأكد من إضافة مفتاح API.</div>`;
+                errBubble.innerHTML = `<div class="max-w-[85%] px-4 py-2.5 rounded-2xl bg-rose-500/20 border border-rose-500/40 text-xs text-rose-200">حدث خطأ في الاتصال: ${lastError ? lastError.message : 'تحقق من الاتصال بالإنترنت'}</div>`;
                 container.appendChild(errBubble);
                 container.scrollTop = container.scrollHeight;
                 showToast('تعذر الاتصال بـ AI', true);
