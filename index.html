@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Digital AI | ديجيتال AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #050508;
+            color: #f1f5f9;
+            margin: 0;
+            height: 100dvh;
+            overflow: hidden;
+            background-image:
+                radial-gradient(circle at 12% 18%, rgba(16, 185, 129, 0.12) 0%, transparent 38%),
+                radial-gradient(circle at 88% 12%, rgba(139, 92, 246, 0.13) 0%, transparent 38%);
+        }
+        .glass-panel {
+            background: rgba(13, 14, 22, 0.78);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .gradient-text {
+            background: linear-gradient(90deg, #34d399 0%, #22d3ee 50%, #a78bfa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        @keyframes orbSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .ai-orb {
+            background: conic-gradient(from 0deg, #10b981, #06b6d4, #8b5cf6, #10b981);
+            animation: orbSpin 6s linear infinite;
+        }
+        .mic-recording {
+            background: #f43f5e !important;
+            color: #fff !important;
+            box-shadow: 0 0 18px rgba(244, 63, 94, 0.7);
+        }
+    </style>
+</head>
+<body class="flex h-[100dvh] w-full overflow-hidden">
+
+    <!-- إشعار Toast -->
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-2xl glass-panel text-xs font-bold text-white border-emerald-500/40 flex items-center gap-2">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toastMsg">تم</span>
+    </div>
+
+    <!-- خلفية الموبايل -->
+    <div id="sidebarBackdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-black/70 z-30 hidden lg:hidden"></div>
+
+    <!-- القائمة الجانبية -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 right-0 z-40 w-[280px] h-full glass-panel border-l border-white/10 flex flex-col transform translate-x-full lg:translate-x-0 transition-transform duration-300 shrink-0">
+        <div class="p-4 border-b border-white/10 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl ai-orb p-[2px]">
+                    <div class="w-full h-full rounded-[14px] bg-[#050508] flex items-center justify-center">
+                        <i class="fa-solid fa-microchip text-emerald-400"></i>
+                    </div>
+                </div>
+                <div>
+                    <h1 class="text-lg font-black gradient-text">ديجيتال AI</h1>
+                    <p class="text-[11px] text-slate-400">Digital AI Workspace</p>
+                </div>
+            </div>
+            <button onclick="toggleMobileSidebar(false)" class="lg:hidden w-8 h-8 rounded-xl bg-white/5 text-slate-300">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="p-3">
+            <button onclick="createNewConversation()" class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-emerald-600 via-cyan-600 to-violet-600 text-white font-bold text-sm">
+                <i class="fa-solid fa-plus ml-1"></i> محادثة جديدة
+            </button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-3 text-xs text-slate-400">
+            <p class="text-center mt-10 opacity-60">سجل المحادثات يظهر هنا</p>
+        </div>
+
+        <div class="p-3 border-t border-white/10 text-[11px] text-slate-400 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>متصل الآن</span>
+            </div>
+            <span class="font-bold text-slate-500">Digital AI</span>
+        </div>
+    </aside>
+
+    <!-- منطقة الشات -->
+    <main class="flex-1 flex flex-col h-full overflow-hidden">
+        <header class="h-16 px-4 glass-panel border-b border-white/10 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-3">
+                <button onclick="toggleMobileSidebar(true)" class="lg:hidden w-9 h-9 rounded-xl bg-white/5 text-slate-300">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <h2 class="font-bold text-sm text-white">محادثة جديدة</h2>
+            </div>
+            <button onclick="createNewConversation()" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-rose-500/20 text-xs text-slate-300 hover:text-rose-300 transition">
+                <i class="fa-solid fa-trash-can ml-1"></i> مسح
+            </button>
+        </header>
+
+        <div id="messagesContainer" class="flex-1 overflow-y-auto p-4 space-y-4">
+            <div id="welcomeScreen" class="h-full flex flex-col items-center justify-center text-center max-w-md mx-auto space-y-3">
+                <div class="w-16 h-16 rounded-3xl ai-orb p-[2px]">
+                    <div class="w-full h-full rounded-[22px] bg-[#050508] flex items-center justify-center">
+                        <i class="fa-solid fa-wand-magic-sparkles text-2xl text-emerald-400"></i>
+                    </div>
+                </div>
+                <h3 class="text-xl font-black gradient-text">أهلاً بك في ديجيتال AI</h3>
+                <p class="text-xs text-slate-400">اكتب رسالتك أو اضغط على زر الميكروفون للتحدث بصوتك مباشرة.</p>
+            </div>
+        </div>
+
+        <div class="p-3 sm:p-4 glass-panel border-t border-white/10 shrink-0">
+            <form onsubmit="handleSendMessage(event)" class="max-w-4xl mx-auto flex items-center gap-2 bg-white/5 border border-white/10 rounded-2xl p-2">
+                <button type="button" id="voiceBtn" onclick="toggleVoiceRecording()" title="تسجيل صوتي" class="w-10 h-10 rounded-xl bg-white/5 hover:bg-emerald-500/20 text-slate-300 hover:text-emerald-400 flex items-center justify-center transition shrink-0">
+                    <i id="voiceIcon" class="fa-solid fa-microphone"></i>
+                </button>
+                <input type="text" id="promptInput" autocomplete="off" placeholder="اكتب رسالتك هنا أو اضغط على المايك..." class="flex-1 bg-transparent px-2 py-2 text-sm text-white placeholder-slate-500 focus:outline-none">
+                <button type="submit" class="w-10 h-10 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-white flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        let isRecording = false;
+        let recognition = null;
+
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            document.getElementById('toastIcon').className = isError
+                ? 'fa-solid fa-circle-exclamation text-rose-400'
+                : 'fa-solid fa-circle-check text-emerald-400';
+            toast.classList.remove('hidden');
+            clearTimeout(toast._t);
+            toast._t = setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        function toggleMobileSidebar(open) {
+            document.getElementById('sidebar').classList.toggle('translate-x-full', !open);
+            document.getElementById('sidebarBackdrop').classList.toggle('hidden', !open);
+        }
+
+        function toggleVoiceRecording() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const voiceBtn = document.getElementById('voiceBtn');
+            const voiceIcon = document.getElementById('voiceIcon');
+            const input = document.getElementById('promptInput');
+
+            if (!SpeechRecognition) {
+                showToast('متصفحك لا يدعم التحويل الصوتي، جرب Google Chrome', true);
+                return;
+            }
+            if (isRecording && recognition) {
+                recognition.stop();
+                return;
+            }
+            try {
+                recognition = new SpeechRecognition();
+                recognition.lang = 'ar-EG';
+                recognition.interimResults = true;
+                recognition.onstart = () => {
+                    isRecording = true;
+                    voiceBtn.classList.add('mic-recording');
+                    voiceIcon.className = 'fa-solid fa-stop';
+                    showToast('جاري الاستماع... تحدث الآن');
+                };
+                recognition.onresult = (e) => {
+                    let text = '';
+                    for (let i = e.resultIndex; i < e.results.length; i++) {
+                        text += e.results[i][0].transcript;
+                    }
+                    input.value = text;
+                };
+                recognition.onerror = (e) => {
+                    showToast('خطأ في المايك: ' + (e.error === 'not-allowed' ? 'يرجى السماح بالمايكروفون' : e.error), true);
+                };
+                recognition.onend = () => {
+                    isRecording = false;
+                    voiceBtn.classList.remove('mic-recording');
+                    voiceIcon.className = 'fa-solid fa-microphone';
+                };
+                recognition.start();
+            } catch (err) {
+                showToast('تعذر تشغيل الميكروفون', true);
+            }
+        }
+
+        function handleSendMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('promptInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const welcome = document.getElementById('welcomeScreen');
+            if (welcome) welcome.classList.add('hidden');
+
+            const container = document.getElementById('messagesContainer');
+            const msg = document.createElement('div');
+            msg.className = 'flex justify-start';
+            msg.innerHTML = `<div class="max-w-[80%] px-4 py-2.5 rounded-2xl bg-emerald-600/20 border border-emerald-500/30 text-sm text-white">${text}</div>`;
+            container.appendChild(msg);
+            input.value = '';
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function createNewConversation() {
+            document.getElementById('messagesContainer').innerHTML = `
+                <div id="welcomeScreen" class="h-full flex flex-col items-center justify-center text-center max-w-md mx-auto space-y-3">
+                    <div class="w-16 h-16 rounded-3xl ai-orb p-[2px]">
+                        <div class="w-full h-full rounded-[22px] bg-[#050508] flex items-center justify-center">
+                            <i class="fa-solid fa-wand-magic-sparkles text-2xl text-emerald-400"></i>
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-black gradient-text">أهلاً بك في ديجيتال AI</h3>
+                    <p class="text-xs text-slate-400">اكتب رسالتك أو اضغط على زر الميكروفون للتحدث بصوتك مباشرة.</p>
+                </div>
+            `;
+            toggleMobileSidebar(false);
+        }
+    </script>
+</body>
+</html>
