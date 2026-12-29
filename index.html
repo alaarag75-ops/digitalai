@@ -186,6 +186,7 @@
 
     <!-- Main Chat Area -->
     <main class="flex-1 flex flex-col h-full relative overflow-hidden">
+        <!-- Top Header -->
         <header class="h-16 px-4 glass-panel border-b border-white/10 flex items-center justify-between shrink-0 z-10">
             <div class="flex items-center gap-3">
                 <button onclick="toggleMobileSidebar(true)" class="lg:hidden w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center text-slate-300">
@@ -204,6 +205,7 @@
             </div>
         </header>
 
+        <!-- Messages Container -->
         <div id="messagesContainer" class="flex-1 overflow-y-auto p-4 space-y-4">
             <div id="welcomeScreen" class="h-full flex flex-col items-center justify-center text-center max-w-md mx-auto space-y-4">
                 <div class="w-16 h-16 rounded-3xl ai-orb flex items-center justify-center p-[2px]">
@@ -216,6 +218,7 @@
             </div>
         </div>
 
+        <!-- Input Bar with Working Voice Button -->
         <div class="p-3 sm:p-4 glass-panel border-t border-white/10 shrink-0">
             <form id="chatForm" onsubmit="handleSendMessage(event)" class="max-w-4xl mx-auto flex items-center gap-2 glass-card prompt-shell rounded-2xl p-2">
                 <button type="button" id="voiceBtn" onclick="toggleVoiceRecording()" title="تسجيل صوتي" class="w-10 h-10 rounded-xl bg-white/5 hover:bg-emerald-500/20 text-slate-300 hover:text-emerald-400 flex items-center justify-center transition shrink-0">
@@ -334,9 +337,9 @@
             container.appendChild(thinkingBubble);
             container.scrollTop = container.scrollHeight;
 
-            // ضع مفتاح Gemini API الخاص بك هنا عند الرفع على Vercel أو GitHub
-            const apiKey = "";
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            // مفتاح Gemini API مدمج مباشرة في الكود
+            const apiKey = "AQ.Ab8RN6LC6f_raSE0V0uGU0qeLGyUx85No0p577Zm9CA1-UddsA";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
 
             const payload = {
                 contents: [{ parts: [{ text: userPrompt }] }],
@@ -383,9 +386,10 @@
                 container.appendChild(aiBubble);
                 container.scrollTop = container.scrollHeight;
             } else {
+                const errMessage = lastError ? lastError.message : 'تحقق من الاتصال بالإنترنت';
                 const errBubble = document.createElement('div');
                 errBubble.className = 'flex justify-end msg-anim';
-                errBubble.innerHTML = `<div class="max-w-[85%] px-4 py-2.5 rounded-2xl bg-rose-500/20 border border-rose-500/40 text-xs text-rose-200">حدث خطأ في الاتصال: ${lastError ? lastError.message : 'تحقق من الاتصال بالإنترنت'}</div>`;
+                errBubble.innerHTML = `<div class="max-w-[85%] px-4 py-2.5 rounded-2xl bg-rose-500/20 border border-rose-500/40 text-xs text-rose-200">حدث خطأ في الاتصال: ${errMessage}</div>`;
                 container.appendChild(errBubble);
                 container.scrollTop = container.scrollHeight;
                 showToast('تعذر الاتصال بـ AI', true);
