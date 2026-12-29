@@ -366,65 +366,39 @@
             container.appendChild(thinkingBubble);
             container.scrollTop = container.scrollHeight;
 
-            const apiKey = "AQ.Ab8RN6L-DNY1z0bwYOroFZ1_GHBhJranXIIXHqJif0y6yGIPzA";
-            const model = "gemini-3-flash-preview";
-            const systemPrompt = "أنت ديجيتال AI (Digital AI)، مساعد ذكي وعصري باللغة العربية. ردودك مفيدة، دقيقة، ومختصرة.";
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+            try {
+                // إرسال الرسالة إلى السيرفر الآمن بدلاً من الاتصال المباشر بجوجل
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt: userPrompt })
+                });
 
-            const payload = {
-                contents: [{ parts: [{ text: userPrompt }] }],
-                systemInstruction: {
-                    parts: [{ text: systemPrompt }]
+                const data = await response.json().catch(() => ({}));
+
+                if (!response.ok) {
+                    throw new Error(data.error || `HTTP ${response.status}`);
                 }
-            };
 
-            const maxRetries = 3;
-            let delay = 1000;
-            let result = null;
-            let lastError = null;
+                const el = document.getElementById(thinkingId);
+                if (el) el.remove();
 
-            for (let attempt = 0; attempt < maxRetries; attempt++) {
-                try {
-                    const response = await fetch(apiUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-
-                    if (!response.ok) {
-                        const errData = await response.json().catch(() => ({}));
-                        throw new Error(errData?.error?.message || `HTTP ${response.status}`);
-                    }
-
-                    result = await response.json();
-                    break;
-                } catch (err) {
-                    lastError = err;
-                    if (attempt < maxRetries - 1) {
-                        await new Promise(r => setTimeout(r, delay));
-                        delay *= 2;
-                    }
-                }
-            }
-
-            const el = document.getElementById(thinkingId);
-            if (el) el.remove();
-
-            if (result) {
-                const aiText = result?.candidates?.[0]?.content?.parts?.[0]?.text || 'عذراً، لم أتمكن من الحصول على رد في الوقت الحالي.';
+                const aiText = data.reply || 'عذراً، لم أتمكن من الحصول على رد في الوقت الحالي.';
                 const aiBubble = document.createElement('div');
                 aiBubble.className = 'flex justify-end msg-anim';
                 const formattedText = aiText.replace(/\n/g, '<br>');
                 aiBubble.innerHTML = `<div class="max-w-[85%] px-4 py-3 rounded-2xl glass-panel border border-white/10 text-sm text-slate-100 leading-relaxed">${formattedText}</div>`;
                 container.appendChild(aiBubble);
                 container.scrollTop = container.scrollHeight;
-            } else {
-                const errMessage = lastError ? lastError.message : 'تحقق من الاتصال بالإنترنت';
+            } catch (err) {
+                const el = document.getElementById(thinkingId);
+                if (el) el.remove();
+
                 const errBubble = document.createElement('div');
                 errBubble.className = 'flex justify-end msg-anim';
                 errBubble.innerHTML = `
                     <div class="max-w-[85%] px-4 py-3 rounded-2xl bg-rose-500/20 border border-rose-500/40 text-xs text-rose-200">
-                        <div>حدث خطأ في الاتصال: ${errMessage}</div>
+                        <div>حدث خطأ في الاتصال: ${err.message}</div>
                     </div>
                 `;
                 container.appendChild(errBubble);
