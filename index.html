@@ -4,8 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Digital AI | ديجيتال AI — مساحة الذكاء الاصطناعي الأيقونية</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Cairo & JetBrains Mono Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
@@ -33,7 +36,12 @@
             --glow-cyan: rgba(6, 182, 212, 0.35);
             --glow-violet: rgba(139, 92, 246, 0.35);
         }
-        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
         body {
             font-family: 'Cairo', sans-serif;
             background-color: #050508;
@@ -46,18 +54,21 @@
                 radial-gradient(circle at 88% 12%, rgba(139, 92, 246, 0.13) 0%, transparent 38%),
                 radial-gradient(circle at 50% 90%, rgba(6, 182, 212, 0.10) 0%, transparent 45%);
         }
+
         ::-webkit-scrollbar { width: 5px; height: 5px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb {
             background: linear-gradient(180deg, rgba(16,185,129,0.4), rgba(139,92,246,0.4));
             border-radius: 999px;
         }
+
         .glass-panel {
             background: rgba(13, 14, 22, 0.72);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
             border: 1px solid rgba(255, 255, 255, 0.08);
         }
+
         .glass-card {
             background: rgba(255, 255, 255, 0.03);
             backdrop-filter: blur(12px);
@@ -70,6 +81,7 @@
             transform: translateY(-3px);
             box-shadow: 0 12px 30px -10px rgba(16, 185, 129, 0.25);
         }
+
         @keyframes orbSpin {
             0% { transform: rotate(0deg) scale(1); }
             50% { transform: rotate(180deg) scale(1.06); }
@@ -83,6 +95,7 @@
             background: conic-gradient(from 0deg, #10b981, #06b6d4, #8b5cf6, #10b981);
             animation: orbSpin 6s linear infinite, orbPulse 3s ease-in-out infinite;
         }
+
         @keyframes msgIn {
             from { opacity: 0; transform: translateY(14px) scale(0.985); }
             to { opacity: 1; transform: translateY(0) scale(1); }
@@ -90,6 +103,7 @@
         .msg-anim {
             animation: msgIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
+
         @keyframes micGlow {
             0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.7); }
             70% { box-shadow: 0 0 0 12px rgba(244, 63, 94, 0); }
@@ -99,10 +113,12 @@
             color: #fff !important;
             animation: micGlow 1.3s infinite;
         }
+
         .prompt-shell:focus-within {
             border-color: rgba(16, 185, 129, 0.55);
             box-shadow: 0 0 28px -6px rgba(16, 185, 129, 0.35), 0 0 18px -8px rgba(139, 92, 246, 0.4);
         }
+
         .gradient-text {
             background: linear-gradient(90deg, #34d399 0%, #22d3ee 50%, #a78bfa 100%);
             -webkit-background-clip: text;
@@ -200,43 +216,12 @@
                 </div>
             </div>
             <div class="flex items-center gap-2">
-                <a href="admin.html" title="لوحة التحكم" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-cyan-500/20 text-xs text-slate-300 hover:text-cyan-300 transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-sliders"></i>
-                    <span class="hidden sm:inline">الإدارة</span>
-                </a>
-                <button onclick="openApiKeyModal()" title="إعدادات مفتاح API" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-emerald-500/20 text-xs text-slate-300 hover:text-emerald-300 transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-key"></i>
-                    <span class="hidden sm:inline">مفتاح API</span>
-                </button>
                 <button onclick="clearCurrentChat()" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-rose-500/20 text-xs text-slate-300 hover:text-rose-300 transition flex items-center gap-1.5">
                     <i class="fa-solid fa-trash-can"></i>
                     <span class="hidden sm:inline">مسح</span>
                 </button>
             </div>
         </header>
-
-        <!-- API Key Modal -->
-        <div id="apiKeyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-            <div class="glass-panel rounded-3xl p-6 w-full max-w-md border border-emerald-500/30 space-y-4">
-                <div class="flex items-center justify-between">
-                    <h3 class="text-base font-bold text-white flex items-center gap-2">
-                        <i class="fa-solid fa-key text-emerald-400"></i>
-                        <span>إعداد مفتاح Gemini API</span>
-                    </h3>
-                    <button onclick="closeApiKeyModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
-                </div>
-                <p class="text-xs text-slate-300 leading-relaxed">
-                    لحل خطأ <code class="text-rose-300">Permission denied</code> عند رفع الموقع على Vercel أو GitHub، أدخل مفتاح Gemini API الخاص بك. يتم حفظ المفتاح محلياً في متصفحك فقط.
-                </p>
-                <input type="password" id="apiKeyInput" placeholder="AIzaSy..." class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/15 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500/60" dir="ltr">
-                <div class="flex items-center justify-end gap-2">
-                    <button onclick="clearSavedApiKey()" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-rose-500/20 text-xs text-rose-300 transition">مسح المفتاح</button>
-                    <button onclick="saveApiKey()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-xs font-bold text-white hover:brightness-110 transition">حفظ وتشغيل</button>
-                </div>
-            </div>
-        </div>
 
         <!-- Messages Container -->
         <div id="messagesContainer" class="flex-1 overflow-y-auto p-4 space-y-4">
@@ -271,8 +256,10 @@
 
         function showToast(msg, isError = false) {
             const toast = document.getElementById('toast');
-            document.getElementById('toastMsg').textContent = msg;
-            document.getElementById('toastIcon').className = isError
+            const toastMsg = document.getElementById('toastMsg');
+            const toastIcon = document.getElementById('toastIcon');
+            toastMsg.textContent = msg;
+            toastIcon.className = isError
                 ? 'fa-solid fa-circle-exclamation text-rose-400'
                 : 'fa-solid fa-circle-check text-emerald-400';
             toast.classList.remove('hidden');
@@ -281,8 +268,10 @@
         }
 
         function toggleMobileSidebar(open) {
-            document.getElementById('sidebar').classList.toggle('translate-x-full', !open);
-            document.getElementById('sidebarBackdrop').classList.toggle('hidden', !open);
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            sidebar.classList.toggle('translate-x-full', !open);
+            backdrop.classList.toggle('hidden', !open);
         }
 
         function toggleVoiceRecording() {
@@ -295,10 +284,12 @@
                 showToast('متصفحك لا يدعم التحويل الصوتي، جرب Google Chrome', true);
                 return;
             }
+
             if (isRecording && recognition) {
                 recognition.stop();
                 return;
             }
+
             try {
                 recognition = new SpeechRecognition();
                 recognition.lang = 'ar-EG';
@@ -311,6 +302,7 @@
                     voiceIcon.className = 'fa-solid fa-stop';
                     showToast('جاري الاستماع... تحدث الآن');
                 };
+
                 recognition.onresult = (event) => {
                     let transcript = '';
                     for (let i = event.resultIndex; i < event.results.length; i++) {
@@ -318,14 +310,17 @@
                     }
                     input.value = transcript;
                 };
+
                 recognition.onerror = (event) => {
                     showToast('تعذر التقاط الصوت: ' + (event.error === 'not-allowed' ? 'يرجى السماح بالمايكروفون' : event.error), true);
                 };
+
                 recognition.onend = () => {
                     isRecording = false;
                     voiceBtn.classList.remove('mic-recording');
                     voiceIcon.className = 'fa-solid fa-microphone';
                 };
+
                 recognition.start();
             } catch (err) {
                 isRecording = false;
@@ -352,6 +347,7 @@
 
             input.value = '';
             container.scrollTop = container.scrollHeight;
+
             callGeminiAI(text);
         }
 
@@ -370,16 +366,15 @@
             container.appendChild(thinkingBubble);
             container.scrollTop = container.scrollHeight;
 
-            const savedKey = localStorage.getItem('digital_ai_gemini_key') || '';
-            const savedModel = localStorage.getItem('digital_ai_model') || 'gemini-2.5-flash';
-            const savedPrompt = localStorage.getItem('digital_ai_system_prompt') || "أنت ديجيتال AI (Digital AI)، مساعد ذكي وعصري باللغة العربية. ردودك مفيدة، دقيقة، ومختصرة.";
-            const apiKey = savedKey.trim();
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${savedModel}:generateContent?key=${apiKey}`;
+            const apiKey = "AQ.Ab8RN6L-DNY1z0bwYOroFZ1_GHBhJranXIIXHqJif0y6yGIPzA";
+            const model = "gemini-3-flash-preview";
+            const systemPrompt = "أنت ديجيتال AI (Digital AI)، مساعد ذكي وعصري باللغة العربية. ردودك مفيدة، دقيقة، ومختصرة.";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
 
             const payload = {
                 contents: [{ parts: [{ text: userPrompt }] }],
                 systemInstruction: {
-                    parts: [{ text: savedPrompt }]
+                    parts: [{ text: systemPrompt }]
                 }
             };
 
@@ -395,10 +390,12 @@
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(payload)
                     });
+
                     if (!response.ok) {
                         const errData = await response.json().catch(() => ({}));
                         throw new Error(errData?.error?.message || `HTTP ${response.status}`);
                     }
+
                     result = await response.json();
                     break;
                 } catch (err) {
@@ -417,59 +414,28 @@
                 const aiText = result?.candidates?.[0]?.content?.parts?.[0]?.text || 'عذراً، لم أتمكن من الحصول على رد في الوقت الحالي.';
                 const aiBubble = document.createElement('div');
                 aiBubble.className = 'flex justify-end msg-anim';
-                aiBubble.innerHTML = `<div class="max-w-[85%] px-4 py-3 rounded-2xl glass-panel border border-white/10 text-sm text-slate-100 leading-relaxed">${aiText.replace(/\n/g, '<br>')}</div>`;
+                const formattedText = aiText.replace(/\n/g, '<br>');
+                aiBubble.innerHTML = `<div class="max-w-[85%] px-4 py-3 rounded-2xl glass-panel border border-white/10 text-sm text-slate-100 leading-relaxed">${formattedText}</div>`;
                 container.appendChild(aiBubble);
                 container.scrollTop = container.scrollHeight;
             } else {
                 const errMessage = lastError ? lastError.message : 'تحقق من الاتصال بالإنترنت';
-                const isPermError = /permission|api key|403|401/i.test(errMessage);
                 const errBubble = document.createElement('div');
                 errBubble.className = 'flex justify-end msg-anim';
                 errBubble.innerHTML = `
-                    <div class="max-w-[85%] px-4 py-3 rounded-2xl bg-rose-500/20 border border-rose-500/40 text-xs text-rose-200 space-y-2">
+                    <div class="max-w-[85%] px-4 py-3 rounded-2xl bg-rose-500/20 border border-rose-500/40 text-xs text-rose-200">
                         <div>حدث خطأ في الاتصال: ${errMessage}</div>
-                        ${isPermError ? `<button onclick="openApiKeyModal()" class="px-3 py-1.5 rounded-xl bg-emerald-500/30 hover:bg-emerald-500/40 border border-emerald-400/40 text-emerald-200 font-bold transition">إدخال مفتاح API</button>` : ''}
                     </div>
                 `;
                 container.appendChild(errBubble);
                 container.scrollTop = container.scrollHeight;
-                showToast(isPermError ? 'يلزم إدخال مفتاح API صالح' : 'تعذر الاتصال بـ AI', true);
+                showToast('تعذر الاتصال بـ AI', true);
             }
-        }
-
-        function openApiKeyModal() {
-            const modal = document.getElementById('apiKeyModal');
-            document.getElementById('apiKeyInput').value = localStorage.getItem('digital_ai_gemini_key') || '';
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeApiKeyModal() {
-            const modal = document.getElementById('apiKeyModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function saveApiKey() {
-            const val = document.getElementById('apiKeyInput').value.trim();
-            if (!val) {
-                showToast('يرجى إدخال مفتاح API أولاً', true);
-                return;
-            }
-            localStorage.setItem('digital_ai_gemini_key', val);
-            closeApiKeyModal();
-            showToast('تم حفظ مفتاح API بنجاح');
-        }
-
-        function clearSavedApiKey() {
-            localStorage.removeItem('digital_ai_gemini_key');
-            document.getElementById('apiKeyInput').value = '';
-            closeApiKeyModal();
-            showToast('تم مسح مفتاح API');
         }
 
         function createNewConversation() {
-            document.getElementById('messagesContainer').innerHTML = `
+            const container = document.getElementById('messagesContainer');
+            container.innerHTML = `
                 <div id="welcomeScreen" class="h-full flex flex-col items-center justify-center text-center max-w-md mx-auto space-y-4">
                     <div class="w-16 h-16 rounded-3xl ai-orb flex items-center justify-center p-[2px]">
                         <div class="w-full h-full rounded-[22px] bg-[#050508] flex items-center justify-center">
